@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RibeiroHack Interface</title>
+    <style>
+        :root {
+            --bg-main: #000000;         /* Preto puro dominante */
+            --bg-sidebar: #050508;      /* Lateral extremamente escura */
+            --bg-card: #0b0d11;         /* Fundo dos cards escuros */
+            --neon-blue: #3282f6;       /* Azul exato dos prints */
+            --neon-glow: rgba(50, 130, 246, 0.6);
+            --border-color: #171c24;
+            --text-main: #ffffff;
+            --text-muted: #5e6671;
+            --log-danger: #ff4a4a;      /* Vermelho para carregamento */
+            --log-success: #2cf574;     /* Verde para concluído */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #0c0f14;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        /* Moldura externa */
+        .app-window {
+            display: flex;
+            background-color: var(--bg-main);
+            width: 100%;
+            max-width: 550px; 
+            height: 780px;    
+            border-radius: 40px;
+            overflow: hidden;
+            border: 1px solid #141922;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), inset 0 0 2px rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        /* --- BARRA LATERAL --- */
+        .sidebar {
+            width: 85px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 45px;
+            gap: 24px;
+        }
+
+        .tab-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 18px;
+            border: none;
+            background-color: #0e1218;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .tab-btn.active {
+            background-color: var(--neon-blue);
+            color: #ffffff;
+            box-shadow: 0 0 20px var(--neon-glow);
+        }
+
+        /* --- ÁREA DE CONTEÚDO --- */
+        .main-container {
+            flex: 1;
+            padding: 35px 25px;
+            overflow-y: auto;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-badge {
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+            background-color: #11151d;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #c9d1d9;
+            border: 1px solid #21262d;
+            margin-bottom: 25px;
+            gap: 8px;
+        }
+
+        .header-badge::before {
+            content: "";
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background-color: var(--neon-blue);
+            mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>') no-repeat center;
+            -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>') no-repeat center;
+        }
+
+        h2 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            letter-spacing: -0.5px;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* --- CARDS PADRÃO --- */
+        .feature-card {
+            background-color: var(--bg-card);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .feature-card.neon-active {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 22px rgba(50, 130, 246, 0.4), inset 0 0 8px rgba(50, 130, 246, 0.2);
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 15px rgba(50, 130, 246, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(50, 130, 246, 0.6); }
+            100% { box-shadow: 0 0 15px rgba(50, 130, 246, 0.3); }
+        }
+
+        .icon-wrapper {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background-color: #0b1528;
+            border: 1px solid #162a4a;
+            color: var(--neon-blue);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 16px;
+        }
+
+        .icon-wrapper svg { width: 20px; height: 20px; fill: currentColor; }
+        .card-text { flex: 1; padding-right: 10px; }
+        .card-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+        
+        .card-title small {
+            background-color: #0a192f;
+            color: var(--neon-blue);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 9px;
+            font-weight: bold;
+            margin-left: 6px;
+            border: 1px solid #102a54;
+        }
+
+        .card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.3; }
+
+        /* --- SWITCH --- */
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #1e232b; transition: .2s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: #767d86; transition: .2s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--neon-blue); }
+        input:checked + .slider:before { transform: translateX(20px); background-color: #ffffff; }
+
+        /* --- SEÇÃO DE INJEÇÃO --- */
+        .neon-box {
+            background-color: var(--bg-main);
+            border: 1px solid #142a4a;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: inset 0 0 15px rgba(50, 130, 246, 0.05);
+            transition: all 0.4s ease;
+        }
+
+        .neon-box.active-glow {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 30px var(--neon-glow), inset 0 0 15px rgba(50, 130, 246, 0.2);
+        }
+
+        .box-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .box-header-title { font-size: 13px; font-weight: 700; color: var(--neon-blue); letter-spacing: 0.5px; }
+        .box-header-sub { font-size: 11px; color: var(--text-muted); display: block; font-weight: normal; margin-top: 2px; }
+
+        .action-button {
+            background-color: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 18px;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-bottom: 14px;
+            width: 100%;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* --- FPS GRID --- */
+        .fps-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .fps-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 25px 20px; text-align: center; cursor: pointer; position: relative; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .fps-card .num { font-size: 28px; font-weight: 700; display: block; color: #ffffff; }
+        .fps-card .label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-top: 6px; letter-spacing: 0.5px; }
+        .perf-badge { position: absolute; top: 10px; right: 10px; background-color: #e1e4e8; color: #000000; font-size: 8px; font-weight: 800; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; }
+        .fps-card.selected { background-color: var(--neon-blue); border-color: var(--neon-blue); box-shadow: 0 0 30px var(--neon-glow); }
+
+        .status-footer { font-size: 12px; color: var(--text-muted); margin-top: 15px; display: flex; align-items: center; gap: 8px; }
+
+        /* --- TERMINAL DE LOGS --- */
+        .log-terminal {
+            background-color: #030406;
+            border-radius: 18px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            color: #4b525d;
+            min-height: 85px;
+            margin-top: auto;
+            border: 1px solid #10141a;
+            line-height: 1.5;
+            white-space: pre-line;
+            transition: color 0.2s ease;
+        }
+
+        .log-terminal.loading { color: var(--log-danger); }
+        .log-terminal.ready { color: var(--log-success); }
+    </style>
+</head>
+<body>
+
+    <div class="app-window">
+        
+        <div class="sidebar">
+            <button class="tab-btn active" onclick="navigate(0)">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7.43-7.93H9V11H5.57c.43-4.08 3.48-7.44 7.43-7.93V7h2V3.07c3.95.49 7 3.85 7.43 7.93H15v2h3.43c-.43 4.08-3.48 7.44-7.43 7.93V17h-2v2.93z"/></svg>
+            </button>
+            <button class="tab-btn" onclick="navigate(1)">
+                <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            </button>
+            <button class="tab-btn" onclick="navigate(2)">
+                <svg viewBox="0 0 24 24"><path d="M3 17h2v-7H3v7zm4 3h2V7H7v13zm4 0h2V11h-2v9zm4 0h2v-5h-2v5zm4 0h2v-7h-2v7z"/></svg>
+            </button>
+            <button class="tab-btn" onclick="navigate(3)">
+                <svg viewBox="0 0 24 24"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6l1.85-1.23A10 10 0 0 0 2 13a10 10 0 0 0 10 10 10 10 0 0 0 9.8-7.69l-1.42-3.17zM12 8a5 5 0 0 0-5 5h2a3 3 0 0 1 3-3V8z"/></svg>
+            </button>
+        </div>
+
+        <div class="main-container">
+            <div class="header-badge">Auxílio de mira - RibeiroHack</div>
+
+            <div class="screen active" id="tab-0">
+                <h2>Otimização de Mira</h2>
+                
+                <div class="feature-card" id="card-aimbot">
+                    <div class="icon-wrapper">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7.43-7.93H9V11H5.57c.43-4.08 3.48-7.44 7.43-7.93V7h2V3.07c3.95.49 7 3.85 7.43 7.93H15v2h3.43c-.43 4.08-3.48 7.44-7.43 7.93V17h-2v2.93z"/></svg>
+                    </div>
+                    <div class="card-text">
+                        <span class="card-title">Ajuste Magnético <small>PRO</small></span>
+                        <span class="card-desc">Sincroniza os códigos do Aimbot 90%</span>
+                    </div>
+                    <label class="switch"><input type="checkbox" onchange="handleSwitchLog('AJUSTE_MAGNETICO', 'mira_0x9921', 'tab0-log', this)"><span class="slider"></span></label>
+                </div>
+
+                <div class="feature-card" id="card-stabilizer">
+                    <div class="icon-wrapper">
+                        <svg viewBox="0 0 24 24"><path d="M12 22C6.48 22 2 17.52 2 12S6.48 2 12 2s10 4.48 10 10-4.48 10-10 10zm0-18c-4.41 0-8 3.59-8 8s3.59 8 8 8 8-3.59 8-8-3.59-8-8-8z"/></svg>
+                    </div>
+                    <div class="card-text">
+                        <span class="card-title">Estabilizador de Sistema</span>
+                        <span class="card-desc">Baixar tremadeiras e giros na mira</span>
+                    </div>
+                    <label class="switch"><input type="checkbox" onchange="handleSwitchLog('ESTABILIZADOR', 'anti_shake_hook', 'tab0-log', this)"><span class="slider"></span></label>
+                </div>
+
+                <div class="feature-card" id="card-recoil">
+                    <div class="icon-wrapper">
+                        <svg viewBox="0 0 24 24"><path d="M19 11.5a7.5 7.5 0 0 1-12.84 5.3l-1.42 1.42A9.5 9.5 0 0 0 21 11.5h-2zM11.5 2A9.5 9.5 0 0 0 2 11.5h2a7.5 7.5 0 0 1 7.5-7.5V2z"/></svg>
+                    </div>
+                    <div class="card-text">
+                        <span class="card-title">Removedor Recuo</span>
+                        <span class="card-desc">Remove 100% do recuo do jogo e do espalhamento das balas</span>
+                    </div>
+                    <label class="switch"><input type="checkbox" onchange="handleSwitchLog('RECOIL_ZERO', 'norecoil_offset', 'tab0-log', this)"><span class="slider"></span></label>
+                </div>
+
+                <div class="log-terminal" id="tab0-log">Aguardando ativação de diretivas de mira...</div>
+            </div>
+
+            <div class="screen" id="tab-1">
+                <h2>Melhoria Visual</h2>
+                
+                <div class="feature-card" id="card-res">
+                    <div class="icon-wrapper">
+                        <svg viewBox="0 0 24 24"><path d="M12 6c-3.79 0-7 2.02-8.5 5.5C5 14.98 8.21 17 12 17s7-2.02 8.5-5.5C19 8.02 15.79 6 12 6zm0 9c-1.93 0-3.5-1.57-3.5-3.5S10.07 8 12 8s3.5 1.57 3.5 3.5S13.93 15 12 15z"/></svg>
+                    </div>
+                    <div class="card-text">
+                        <span class="card-title">Resolução Total</span>
+                        <span class="card-desc">Melhora a perfeição do capa, e o tímida o capa</span>
+                    </div>
+                    <label class="switch"><input type="checkbox" onchange="handleSwitchLog('RESOLUTION_MAX', 'render_buffer_0x44', 'tab1-log', this)"><span class="slider"></span></label>
+                </div>
+
+                <div class="feature-card" id="card-opt">
+                    <div class="icon-wrapper">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15.92V15h-2v2.92c-2.83-.48-5.06-2.72-5.54-5.54H9v-2H5.46c.48-2.83 2.72-5.06 5.54-5.54V7h2v-2.92c2.83.48 5.06 2.72 5.54 5.54H15v2h3.54c-.48 2.83-2.72 5.06-5.54 5.54z"/></svg>
+                    </div>
+                    <div class="card-text">
+                        <span class="card-title">Otimização no Jogo</span>
+                        <span class="card-desc">Coloca +120 fps no seu jogo aumentando a fluidez</span>
+                    </div>
+                    <label class="switch"><input type="checkbox" onchange="handleSwitchLog('GAME_BOOSTER', 'fps_unlock_120hz', 'tab1-log', this)"><span class="slider"></span></label>
+                </div>
+
+                <div class="log-terminal" id="tab1-log">Aguardando modificações de renderização gráfica...</div>
+            </div>
+
+            <div class="screen" id="tab-2">
+                <h2>Calibrador de Sistema</h2>
+                
+                <div class="neon-box" id="box-injection">
+                    <div class="box-header">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3282f6" stroke-width="2"><path d="M4.5 16.5L16.5 4.5M10.5 4.5l9 9"/></svg>
+                        <div>
+                            <span class="box-header-title">INJEÇÃO</span>
+                            <span class="box-header-sub">Sistema de injeção</span>
+                        </div>
+                    </div>
+                    
+                    <button class="action-button" onclick="runCodeTerminal('box-injection', 'inj-log', 'INJECT_MODULE', 'com.dts.freefireth')">✶ Injetar no FF</button>
+                    <button class="action-button" onclick="runCodeTerminal('box-injection', 'inj-log', 'INJECT_MAX_MODULE', 'com.dts.freefiremax')">✶ Injetar no FF MAX</button>
+                    
+                    <div class="status-footer" id="inj-status">
+                        <span style="color: #5e6671; font-size: 14px;">●</span> Aguardando injeção...
+                    </div>
+                </div>
+
+                <span style="font-size: 13px; color: #8b949e; margin-top: 20px; display: block;">Log de Injeção:</span>
+                <div class="log-terminal" id="inj-log">Os logs de injeção aparecerão aqui...</div>
+            </div>
+
+            <div class="screen" id="tab-3">
+                <h2>Taxa de Quadros</h2>
+                
+                <div class="fps-layout">
+                    <div class="fps-card" id="fps-60" onclick="runFpsLog(this, '60', 'STABLE_MODE')">
+                        <span class="num">60</span>
+                        <span class="label">Estável</span>
+                    </div>
+                    <div class="fps-card" id="fps-90" onclick="runFpsLog(this, '90', 'FLUID_MODE')">
+                        <span class="num">90</span>
+                        <span class="label">Alta Fluidez</span>
+                    </div>
+                    <div class="fps-card" id="fps-120" onclick="runFpsLog(this, '120', 'ULTRA_SMOOTH')">
+                        <span class="num">120</span>
+                        <span class="label">Ultra Suave</span>
+                    </div>
+                    <div class="fps-card" id="fps-144" onclick="runFpsLog(this, '144', 'MAX_PERFORMANCE')">
+                        <div class="perf-badge">Perfeição</div>
+                        <span class="num">144</span>
+                        <span class="label">Fluxo Máximo</span>
+                    </div>
+                </div>
+
+                <div class="log-terminal" id="fps-terminal-text" style="margin-top: 25px;">│ Nenhuma taxa de quadros selecionada no momento.</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Gerenciador de Logs dos Switches
+        function handleSwitchLog(functionName, hexCode, terminalId, checkbox) {
+            const card = checkbox.closest('.feature-card');
+            const terminal = document.getElementById(terminalId);
+
+            if (checkbox.checked) {
+                card.classList.add('neon-active');
+                terminal.className = "log-terminal loading"; 
+                
+                terminal.innerHTML = `[sys_load] Alocando memória para ${functionName}...\n[patch] Forçando byte em -> ${hexCode}(ptr);\n[status] Subscrevendo permissões de execução do sistema...`;
+
+                setTimeout(() => {
+                    terminal.className = "log-terminal ready"; 
+                    terminal.innerHTML = `[SUCCESS] Módulo ${functionName} ativado com sucesso!\n[HOOK] Sincronizado em ${hexCode} -> [STATUS: PRONTO]`;
+                }, 1000);
+            } else {
+                card.classList.remove('neon-active');
+                terminal.className = "log-terminal"; 
+                terminal.innerHTML = `[INFO] Módulo ${functionName} foi desativado pelo usuário.\nLiberando blocos de memória virtual alocados...`;
+            }
+        }
+
+        // Gerenciador de Logs para Injeção (Removida a abertura automática do jogo)
+        function runCodeTerminal(boxId, terminalId, actionName, target) {
+            const box = document.getElementById(boxId);
+            const terminal = document.getElementById(terminalId);
+            
+            box.classList.add('active-glow');
+            terminal.className = "log-terminal loading"; 
+            
+            terminal.innerHTML = `[init] Chamando gatilho: ${actionName}\n[target] Sobrecarregando endereço de destino -> ${target}\n[inject] Inserindo payloads binários cifrados na thread principal...`;
+
+            document.getElementById('inj-status').innerHTML = `<span style="color: #ffaa00; font-size: 14px;">●</span> Executando scripts...`;
+
+            setTimeout(() => {
+                terminal.className = "log-terminal ready"; 
+                terminal.innerHTML = `[SUCCESS] Diretiva ${actionName} injetada perfeitamente!\n[MEMÓRIA] Modificações salvas. Sistema pronto para uso.`;
+                document.getElementById('inj-status').innerHTML = `<span style="color: var(--log-success); font-size: 14px;">●</span> Modificações ativas em jogo!`;
+            }, 1200);
+        }
+
+        // Gerenciador de Logs para os Cards de FPS
+        function runFpsLog(cardElement, fpsValue, configName) {
+            document.querySelectorAll('.fps-card').forEach(card => card.classList.remove('selected'));
+            cardElement.classList.add('selected');
+
+            const terminal = document.getElementById('fps-terminal-text');
+            terminal.className = "log-terminal loading"; 
+            
+            terminal.innerHTML = `[display] Alterando taxa do monitor hwsync para ${fpsValue}Hz...\n[config] Modificando arquivo local -> SET_FPS_${configName}=true;\n[system] Forçando sincronia vertical por hardware...`;
+
+            setTimeout(() => {
+                terminal.className = "log-terminal ready"; 
+                terminal.innerHTML = `[SUCCESS] Taxa travada em ${fpsValue} FPS!\n[DISPLAY_HOOK] Ajuste de latência concluído. Desempenho agora está no máximo.`;
+            }, 900);
+        }
+
+        // Navegação das abas
+        function navigate(tabIndex) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            
+            document.querySelectorAll('.tab-btn')[tabIndex].classList.add('active');
+            document.getElementById(`tab-${tabIndex}`).classList.add('active');
+        }
+    </script>
+</body>
+</html>
